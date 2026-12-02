@@ -270,6 +270,16 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
 .hlogo{border-radius:12px}
 .chips button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .lossbad{color:var(--hot)}
+.tiles.hub{grid-template-columns:1fr;gap:14px}
+.tile.big{min-height:180px;padding:20px;border-radius:20px;justify-content:flex-end;position:relative;overflow:hidden}
+.tile.big b{font-size:28px;letter-spacing:-.01em}
+.tile.big span{font-size:14px}
+.tile.tests{background:radial-gradient(120% 140% at 100% 0%,#3a8bff 0%,#2E7CF6 45%,#1f5fd0 100%);border-color:#2E7CF6;color:#fff;box-shadow:0 12px 32px rgba(46,124,246,.3)}
+.tile.tests span{color:rgba(255,255,255,.88)}
+.tile.salle{background:linear-gradient(160deg,#1a2744 0%,#111A2E 70%);border:1px solid #2a3a5c;border-left:4px solid var(--hot)}
+.tile.big::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;border:14px solid rgba(255,255,255,.08)}
+#homeHead{position:relative}
+.gear{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;font-size:20px;border-radius:50%;color:var(--muted)}
 .qrpfoot{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.04em;margin:8px 0 4px;order:9}
 .qrpm{width:36px;height:36px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);display:grid;place-items:center;font-weight:800;font-size:11px;color:var(--fg);letter-spacing:.02em}
 </style>
@@ -281,23 +291,29 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
     <img src="img/logo.svg" alt="" width="44" height="44" class="hlogo">
     <div><h1>Vitesse de barre</h1>
     <span class="sub" id="status">Vitesse concentrique par répétition</span></div>
+    <button type="button" class="gear" id="tSet" aria-label="Réglages">⚙</button>
   </header>
-  <nav class="topnav" id="topNav" data-v="sess seances quick settings hist profile form perf ptest jump sprint broad">
+  <nav class="topnav" id="topNav" data-v="tests salle sess seances quick settings hist profile form perf ptest jump sprint broad">
     <button type="button" id="bHome" aria-label="Retour à l'accueil">‹ Accueil</button>
     <h1 id="viewTitle"></h1>
   </nav>
 
-  <div class="tiles" data-v="home">
+  <div class="tiles hub" data-v="home">
+    <button type="button" class="tile big tests" id="tTests"><b>Tests</b><span>CMJ et squat jump · saut en longueur · sprint 5-10-15 m</span></button>
+    <button type="button" class="tile big salle" id="tSalle"><b>Salle</b><span id="tSalleS">Séances, vitesse de barre, profil charge-vitesse</span></button>
+  </div>
+  <div class="tiles" data-v="tests">
+    <button type="button" class="tile main" id="tJump"><b>Tests de saut</b><span>CMJ, squat jump · hauteur par vidéo</span></button>
+    <button type="button" class="tile" id="tBroad"><b>Saut en longueur</b><span>Sans élan ou bonds enchaînés</span></button>
+    <button type="button" class="tile" id="tSprint"><b>Sprint</b><span>5 · 10 · 15 m · coupelles = cellules</span></button>
+  </div>
+  <div class="tiles" data-v="salle">
     <button type="button" class="tile main" id="tSess"><b id="tSessT">Mes séances</b><span id="tSessS">Nouvelle séance ou séances passées</span></button>
     <button type="button" class="tile form" id="tForm"><b>Forme du jour</b><span id="tFormS">Test de 3 squats sautés</span></button>
     <button type="button" class="tile" id="tPtest"><b>Profil charge-vitesse</b><span id="tPtestS">Test charge par charge et 1RM</span></button>
-    <button type="button" class="tile" id="tJump"><b>Tests de saut</b><span>CMJ, squat jump · hauteur par vidéo</span></button>
-    <button type="button" class="tile" id="tBroad"><b>Saut en longueur</b><span>Sans élan ou bonds enchaînés · distance par vidéo</span></button>
-    <button type="button" class="tile" id="tSprint"><b>Sprint 5 · 10 · 15 m</b><span>Coupelles = cellules · temps par vidéo</span></button>
     <button type="button" class="tile" id="tQuick"><b>Mesure rapide</b><span>Une série isolée, en direct ou en vidéo</span></button>
     <button type="button" class="tile" id="tHist"><b>Séries enregistrées</b><span id="tHistS">Revoir ou supprimer vos séries</span></button>
     <button type="button" class="tile" id="tProf"><b>Mes performances</b><span id="tProfS">1RM estimés et profil charge-vitesse</span></button>
-    <button type="button" class="tile" id="tSet"><b>Réglages</b><span>Vitesse affichée, zone cible, disque, voix</span></button>
   </div>
 
   <section class="card" id="cloudCard" data-v="home" hidden aria-labelledby="t-cloud"></section>
@@ -2529,7 +2545,9 @@ $("ptReset").onclick=()=>{ if(ptState().rows.some(r=>r.done) && !confirm("Efface
 
 /* ---------- Navigation entre les pages ---------- */
 let view="home";
-const TITLES={broad:"Saut en longueur", sprint:"Sprint", jump:"Tests de saut", ptest:"Profil charge-vitesse", perf:"Mes performances", form:"Forme du jour", sess:"Séance", seances:"Mes séances", quick:"Mesure rapide", settings:"Réglages", hist:"Séries enregistrées", profile:"Profil charge-vitesse"};
+const TITLES={tests:"Tests", salle:"Salle", broad:"Saut en longueur", sprint:"Sprint", jump:"Tests de saut", ptest:"Profil charge-vitesse", perf:"Mes performances", form:"Forme du jour", sess:"Séance", seances:"Mes séances", quick:"Mesure rapide", settings:"Réglages", hist:"Séries enregistrées", profile:"Profil charge-vitesse"};
+// page « parente » de chaque écran (bouton retour en haut à gauche)
+const PARENT={jump:"tests", broad:"tests", sprint:"tests", sess:"salle", seances:"salle", form:"salle", ptest:"salle", quick:"salle", hist:"salle", perf:"salle", profile:"perf"};
 function go(v){
   // chaque étape est protégée : une erreur ne doit jamais empêcher de changer de page
   const T=f=>{ try{ f(); }catch(e){ reportErr(e); } };
@@ -2542,6 +2560,7 @@ function go(v){
   view=v;
   document.querySelectorAll("[data-v]").forEach(el=>el.classList.toggle("off", !el.dataset.v.split(" ").includes(v)));
   $("viewTitle").textContent=TITLES[v]||"";
+  const up=PARENT[v]||"home"; $("bHome").textContent="‹ "+(up==="tests"?"Tests":up==="salle"?"Salle":"Accueil"); $("bHome").setAttribute("aria-label","Retour : "+$("bHome").textContent.slice(2));
   $("resCard").hidden=true; T(closeHist);
   if(v==="sess") T(()=>{ unlockVoice(); if(!S.sess){ $("setsN").value=S.lastSets||4; $("load").value=S.load||""; $("moreExos").textContent=""; (S.lastExos||[]).forEach(e=>addExoRow(e)); } renderExos(); renderSess(); syncZone(); });
   if(v==="quick") T(renderExos);
@@ -2563,6 +2582,7 @@ function renderHome(){
   const ss=S.sess;
   const nS=sessionList().length;
   $("tSessT").textContent = ss? "Reprendre la séance" : "Mes séances";
+  $("tSalleS").textContent = ss? `Séance en cours : ${EXOS[ss.exo]?.name||""} · série ${Math.min(ss.done.length+1,ss.sets)} / ${ss.sets}` : "Séances, vitesse de barre, profil charge-vitesse";
   $("tSessS").textContent = ss? `${EXOS[ss.exo]?.name||""} · série ${Math.min(ss.done.length+1,ss.sets)} / ${ss.sets}${ss.over?" · terminée":""}` : nS? `${nS} séance${nS>1?"s":""} · nouvelle séance` : "Commencer une nouvelle séance";
   const ft=(S.form?.tests||[]).filter(t=>new Date(t.date).toDateString()===new Date().toDateString()).pop();
   $("tFormS").innerHTML = ft? `<span class="fdot ${ft.level}"></span>Fait aujourd'hui · ${FORM_LBL[ft.level]}` : "Test de 3 squats sautés";
@@ -2579,7 +2599,9 @@ $("tPtest").onclick=()=>go("ptest");
 $("tJump").onclick=()=>go("jump");
 $("tSprint").onclick=()=>go("sprint");
 $("tBroad").onclick=()=>go("broad");
-$("bHome").onclick=()=>go("home");
+$("bHome").onclick=()=>go(PARENT[view]||"home");
+$("tTests").onclick=()=>go("tests");
+$("tSalle").onclick=()=>go("salle");
 $("qLoad").addEventListener("input", e=>{ S.load=e.target.value; $("load").value=S.load; save(); });
 $("qLoss").addEventListener("input", e=>{ S.vloss=e.target.value; $("vloss").value=S.vloss; save(); });
 try{ renderHistory(); }catch(e){ reportErr(e); }
