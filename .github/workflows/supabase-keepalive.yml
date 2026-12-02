@@ -1,0 +1,16 @@
+# Empêche la mise en pause automatique du projet Supabase gratuit (pause après ~7 jours sans activité) :
+# une petite lecture de la base tous les 3 jours. Seule la clé publique (publishable) est utilisée.
+name: Supabase keep-alive
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lecture légère de la base
+        run: |
+          curl -sS -o /dev/null -w "%{http_code}\n" \
+            "https://tvksaackearxaczfazvm.supabase.co/rest/v1/teams?select=id&limit=1" \
+            -H "apikey: sb_publishable_EJQWT_30kRwLlPnutv0Vrw_XCZnPc2m"
