@@ -282,7 +282,7 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
     <div><h1>Vitesse de barre</h1>
     <span class="sub" id="status">Vitesse concentrique par répétition</span></div>
   </header>
-  <nav class="topnav" id="topNav" data-v="sess seances quick settings hist profile form perf ptest jump sprint">
+  <nav class="topnav" id="topNav" data-v="sess seances quick settings hist profile form perf ptest jump sprint broad">
     <button type="button" id="bHome" aria-label="Retour à l'accueil">‹ Accueil</button>
     <h1 id="viewTitle"></h1>
   </nav>
@@ -292,6 +292,7 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
     <button type="button" class="tile form" id="tForm"><b>Forme du jour</b><span id="tFormS">Test de 3 squats sautés</span></button>
     <button type="button" class="tile" id="tPtest"><b>Profil charge-vitesse</b><span id="tPtestS">Test charge par charge et 1RM</span></button>
     <button type="button" class="tile" id="tJump"><b>Tests de saut</b><span>CMJ, squat jump · hauteur par vidéo</span></button>
+    <button type="button" class="tile" id="tBroad"><b>Saut en longueur</b><span>Sans élan ou bonds enchaînés · distance par vidéo</span></button>
     <button type="button" class="tile" id="tSprint"><b>Sprint 5 · 10 · 15 m</b><span>Coupelles = cellules · temps par vidéo</span></button>
     <button type="button" class="tile" id="tQuick"><b>Mesure rapide</b><span>Une série isolée, en direct ou en vidéo</span></button>
     <button type="button" class="tile" id="tHist"><b>Séries enregistrées</b><span id="tHistS">Revoir ou supprimer vos séries</span></button>
@@ -320,6 +321,39 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
       <p class="note" style="margin:6px 0 0">Bande verte : votre normale (moyenne de vos 10 derniers tests) jusqu'à −5 %. Orange : −5 à −10 %. En dessous : rouge.</p>
     </div>
     <div class="hist" id="fmList"></div>
+  </section>
+
+  <section class="card" id="broadCard" data-v="broad" aria-labelledby="t-broad">
+    <h2 id="t-broad" hidden>Saut en longueur</h2>
+    <div class="seg" role="group" aria-label="Type de saut" id="brType" style="align-self:flex-start">
+      <button type="button" data-t="1" aria-pressed="true">Un saut</button><button type="button" data-t="3" aria-pressed="false">Bonds enchaînés</button>
+    </div>
+    <label class="field"><span class="lbl">Distance entre les deux repères au sol (m)</span><input id="brRef" type="number" inputmode="decimal" min="0.5" max="20" step="0.1" value="3"></label>
+    <div class="actions" style="margin:0">
+      <label class="btn primary">Importer une vidéo<input id="brLib" type="file" accept="video/*"></label>
+      <label class="btn">Filmer<input id="brCam" type="file" accept="video/*" capture="environment"></label>
+    </div>
+    <details>
+      <summary>Comment installer et filmer</summary>
+      <ol>
+        <li>Deux repères au sol <b>dans l'axe du saut</b> : la ligne de départ (une coupelle posée dessus) et une coupelle à une distance connue devant (3 m par défaut, à mesurer au mètre).</li>
+        <li>Le joueur saute <b>le long de ces repères</b>, pas plus près ni plus loin du téléphone.</li>
+        <li>Téléphone <b>à l'horizontale</b>, sur trépied à hauteur de hanche, de profil, à 4–6 m (plus loin pour des bonds). Départ et réception entiers dans l'image, pieds compris.</li>
+        <li>Fond dégagé, téléphone immobile. 60 images/s suffisent.</li>
+      </ol>
+    </details>
+    <p class="note" id="brMsg" hidden></p>
+    <progress id="brProg" max="1" value="0" hidden></progress>
+    <div id="brWork" class="col" hidden>
+      <div class="stage"><canvas id="brcv" width="640" height="360"></canvas></div>
+      <div class="row" id="brTapRow" hidden><button type="button" class="small" id="brUndo">↶ Annuler le dernier repère</button><button type="button" class="small primary" id="brGo" hidden>Mesurer le saut</button></div>
+      <div id="brRes"></div>
+      <button type="button" class="primary big" id="brSave" hidden>Enregistrer</button>
+    </div>
+    <div id="brHistWrap" hidden>
+      <div class="lbl" style="margin:8px 0 6px">Sauts enregistrés</div>
+      <div class="hist" id="brList"></div>
+    </div>
   </section>
 
   <section class="card" id="sprintCard" data-v="sprint" aria-labelledby="t-sprint">
@@ -2495,7 +2529,7 @@ $("ptReset").onclick=()=>{ if(ptState().rows.some(r=>r.done) && !confirm("Efface
 
 /* ---------- Navigation entre les pages ---------- */
 let view="home";
-const TITLES={sprint:"Sprint", jump:"Tests de saut", ptest:"Profil charge-vitesse", perf:"Mes performances", form:"Forme du jour", sess:"Séance", seances:"Mes séances", quick:"Mesure rapide", settings:"Réglages", hist:"Séries enregistrées", profile:"Profil charge-vitesse"};
+const TITLES={broad:"Saut en longueur", sprint:"Sprint", jump:"Tests de saut", ptest:"Profil charge-vitesse", perf:"Mes performances", form:"Forme du jour", sess:"Séance", seances:"Mes séances", quick:"Mesure rapide", settings:"Réglages", hist:"Séries enregistrées", profile:"Profil charge-vitesse"};
 function go(v){
   // chaque étape est protégée : une erreur ne doit jamais empêcher de changer de page
   const T=f=>{ try{ f(); }catch(e){ reportErr(e); } };
@@ -2504,6 +2538,7 @@ function go(v){
   if(view==="ptest" && v!=="ptest") T(ptestLeave);
   if(view==="jump" && v!=="jump") T(()=>window.jumpLeave?.());
   if(view==="sprint" && v!=="sprint") T(()=>window.sprintLeave?.());
+  if(view==="broad" && v!=="broad") T(()=>window.broadLeave?.());
   view=v;
   document.querySelectorAll("[data-v]").forEach(el=>el.classList.toggle("off", !el.dataset.v.split(" ").includes(v)));
   $("viewTitle").textContent=TITLES[v]||"";
@@ -2518,6 +2553,7 @@ function go(v){
   if(v==="ptest") T(ptestEnter);
   if(v==="jump") T(()=>window.jumpEnter?.());
   if(v==="sprint") T(()=>window.sprintEnter?.());
+  if(v==="broad") T(()=>window.broadEnter?.());
   T(renderHome);
   scrollTo({top:0});
   try{ if(history.state?.v!==v) history[v==="home"?"replaceState":"pushState"]({v},""); }catch(e){}
@@ -2542,6 +2578,7 @@ $("tForm").onclick=()=>go("form");
 $("tPtest").onclick=()=>go("ptest");
 $("tJump").onclick=()=>go("jump");
 $("tSprint").onclick=()=>go("sprint");
+$("tBroad").onclick=()=>go("broad");
 $("bHome").onclick=()=>go("home");
 $("qLoad").addEventListener("input", e=>{ S.load=e.target.value; $("load").value=S.load; save(); });
 $("qLoss").addEventListener("input", e=>{ S.vloss=e.target.value; $("vloss").value=S.vloss; save(); });
@@ -2553,6 +2590,7 @@ const mq=matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener?.("chan
 
 <script src="jump.js?v=8"></script>
 <script src="sprint.js?v=1"></script>
+<script src="broad.js?v=1"></script>
 <script src="cloud.js?v=9"></script>
 </body>
 </html>
