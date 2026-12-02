@@ -282,7 +282,7 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
     <div><h1>Vitesse de barre</h1>
     <span class="sub" id="status">Vitesse concentrique par répétition</span></div>
   </header>
-  <nav class="topnav" id="topNav" data-v="sess seances quick settings hist profile form perf ptest jump">
+  <nav class="topnav" id="topNav" data-v="sess seances quick settings hist profile form perf ptest jump sprint">
     <button type="button" id="bHome" aria-label="Retour à l'accueil">‹ Accueil</button>
     <h1 id="viewTitle"></h1>
   </nav>
@@ -292,6 +292,7 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
     <button type="button" class="tile form" id="tForm"><b>Forme du jour</b><span id="tFormS">Test de 3 squats sautés</span></button>
     <button type="button" class="tile" id="tPtest"><b>Profil charge-vitesse</b><span id="tPtestS">Test charge par charge et 1RM</span></button>
     <button type="button" class="tile" id="tJump"><b>Tests de saut</b><span>CMJ, squat jump · hauteur par vidéo</span></button>
+    <button type="button" class="tile" id="tSprint"><b>Sprint 5 · 10 · 15 m</b><span>Coupelles = cellules · temps par vidéo</span></button>
     <button type="button" class="tile" id="tQuick"><b>Mesure rapide</b><span>Une série isolée, en direct ou en vidéo</span></button>
     <button type="button" class="tile" id="tHist"><b>Séries enregistrées</b><span id="tHistS">Revoir ou supprimer vos séries</span></button>
     <button type="button" class="tile" id="tProf"><b>Mes performances</b><span id="tProfS">1RM estimés et profil charge-vitesse</span></button>
@@ -319,6 +320,38 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
       <p class="note" style="margin:6px 0 0">Bande verte : votre normale (moyenne de vos 10 derniers tests) jusqu'à −5 %. Orange : −5 à −10 %. En dessous : rouge.</p>
     </div>
     <div class="hist" id="fmList"></div>
+  </section>
+
+  <section class="card" id="sprintCard" data-v="sprint" aria-labelledby="t-sprint">
+    <h2 id="t-sprint" hidden>Sprint</h2>
+    <div class="field"><span class="lbl">Lignes de coupelles</span>
+      <div class="seg" role="group" aria-label="Distances" id="spDist" style="align-self:flex-start"><button type="button" aria-pressed="true" disabled>0 m</button><button type="button" data-d="5" aria-pressed="true">5 m</button><button type="button" data-d="10" aria-pressed="true">10 m</button><button type="button" data-d="15" aria-pressed="true">15 m</button></div></div>
+    <label class="field"><span class="lbl">Cadence de tournage</span><select id="spFps"><option value="auto" id="spFpsAuto">Auto</option><option value="30">30 images/s</option><option value="60">60 images/s</option><option value="120">Ralenti 120 images/s</option><option value="240">Ralenti 240 images/s</option></select></label>
+    <div class="actions" style="margin:0">
+      <label class="btn primary">Importer une vidéo (ralenti conseillé)<input id="spLib" type="file" accept="video/*"></label>
+      <label class="btn">Filmer<input id="spCam" type="file" accept="video/*" capture="environment"></label>
+    </div>
+    <details>
+      <summary>Comment installer et filmer</summary>
+      <ol>
+        <li>À chaque ligne (0 m, 5 m, 10 m, 15 m), <b>une coupelle de chaque côté du couloir</b> (environ 1,5 m d'écart), comme les poteaux de cellules.</li>
+        <li>Téléphone <b>à l'horizontale</b>, sur trépied à environ 1 m de haut, <b>face au milieu du parcours</b>, à 10–13 m du couloir (15 m) ou 8–10 m (10 m). Toutes les coupelles doivent être visibles, avec de la marge.</li>
+        <li>Filmez en mode <b>Ralenti</b> (240 i/s si possible), puis importez la vidéo. Le joueur part 50 cm derrière la ligne 0 : le chrono démarre quand il la franchit, comme avec des cellules.</li>
+        <li>Évitez que d'autres personnes passent derrière le couloir pendant le sprint.</li>
+      </ol>
+    </details>
+    <p class="note" id="spMsg" hidden></p>
+    <progress id="spProg" max="1" value="0" hidden></progress>
+    <div id="spWork" class="col" hidden>
+      <div class="stage"><canvas id="spcv" width="480" height="270"></canvas></div>
+      <div class="row" id="spTapRow" hidden><button type="button" class="small" id="spUndo">↶ Annuler la dernière coupelle</button><button type="button" class="small primary" id="spGo" hidden>Mesurer le sprint</button></div>
+      <div id="spRes"></div>
+      <button type="button" class="primary big" id="spSave" hidden>Enregistrer le sprint</button>
+    </div>
+    <div id="spHistWrap" hidden>
+      <div class="lbl" style="margin:8px 0 6px">Sprints enregistrés</div>
+      <div class="hist" id="spList"></div>
+    </div>
   </section>
 
   <section class="card" id="jumpCard" data-v="jump" aria-labelledby="t-jump">
@@ -2462,7 +2495,7 @@ $("ptReset").onclick=()=>{ if(ptState().rows.some(r=>r.done) && !confirm("Efface
 
 /* ---------- Navigation entre les pages ---------- */
 let view="home";
-const TITLES={jump:"Tests de saut", ptest:"Profil charge-vitesse", perf:"Mes performances", form:"Forme du jour", sess:"Séance", seances:"Mes séances", quick:"Mesure rapide", settings:"Réglages", hist:"Séries enregistrées", profile:"Profil charge-vitesse"};
+const TITLES={sprint:"Sprint", jump:"Tests de saut", ptest:"Profil charge-vitesse", perf:"Mes performances", form:"Forme du jour", sess:"Séance", seances:"Mes séances", quick:"Mesure rapide", settings:"Réglages", hist:"Séries enregistrées", profile:"Profil charge-vitesse"};
 function go(v){
   // chaque étape est protégée : une erreur ne doit jamais empêcher de changer de page
   const T=f=>{ try{ f(); }catch(e){ reportErr(e); } };
@@ -2470,6 +2503,7 @@ function go(v){
   if(view==="form" && v!=="form") T(formLeave);
   if(view==="ptest" && v!=="ptest") T(ptestLeave);
   if(view==="jump" && v!=="jump") T(()=>window.jumpLeave?.());
+  if(view==="sprint" && v!=="sprint") T(()=>window.sprintLeave?.());
   view=v;
   document.querySelectorAll("[data-v]").forEach(el=>el.classList.toggle("off", !el.dataset.v.split(" ").includes(v)));
   $("viewTitle").textContent=TITLES[v]||"";
@@ -2483,6 +2517,7 @@ function go(v){
   if(v==="form") T(formEnter);
   if(v==="ptest") T(ptestEnter);
   if(v==="jump") T(()=>window.jumpEnter?.());
+  if(v==="sprint") T(()=>window.sprintEnter?.());
   T(renderHome);
   scrollTo({top:0});
   try{ if(history.state?.v!==v) history[v==="home"?"replaceState":"pushState"]({v},""); }catch(e){}
@@ -2506,6 +2541,7 @@ $("tProf").onclick=()=>go("perf");
 $("tForm").onclick=()=>go("form");
 $("tPtest").onclick=()=>go("ptest");
 $("tJump").onclick=()=>go("jump");
+$("tSprint").onclick=()=>go("sprint");
 $("bHome").onclick=()=>go("home");
 $("qLoad").addEventListener("input", e=>{ S.load=e.target.value; $("load").value=S.load; save(); });
 $("qLoss").addEventListener("input", e=>{ S.vloss=e.target.value; $("vloss").value=S.vloss; save(); });
@@ -2516,6 +2552,7 @@ const mq=matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener?.("chan
 </script>
 
 <script src="jump.js?v=8"></script>
+<script src="sprint.js?v=1"></script>
 <script src="cloud.js?v=9"></script>
 </body>
 </html>
