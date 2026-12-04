@@ -305,7 +305,7 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
   <div class="tiles" data-v="tests">
     <button type="button" class="tile main" id="tJump"><b>Tests de saut</b><span>CMJ, squat jump · hauteur par vidéo</span></button>
     <button type="button" class="tile" id="tBroad"><b>Saut en longueur</b><span>Sans élan ou bonds enchaînés</span></button>
-    <button type="button" class="tile" id="tSprint"><b>Sprint</b><span>5 · 10 · 15 m · coupelles = cellules</span></button>
+    <button type="button" class="tile" id="tSprint"><b>Sprint</b><span>5 · 10 · 15 m · jalons = cellules</span></button>
   </div>
   <div class="tiles" data-v="salle">
     <button type="button" class="tile main" id="tSess"><b id="tSessT">Mes séances</b><span id="tSessS">Nouvelle séance ou séances passées</span></button>
@@ -374,7 +374,7 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
 
   <section class="card" id="sprintCard" data-v="sprint" aria-labelledby="t-sprint">
     <h2 id="t-sprint" hidden>Sprint</h2>
-    <div class="field"><span class="lbl">Lignes de coupelles</span>
+    <div class="field"><span class="lbl">Portes (jalons)</span>
       <div class="seg" role="group" aria-label="Distances" id="spDist" style="align-self:flex-start"><button type="button" aria-pressed="true" disabled>0 m</button><button type="button" data-d="5" aria-pressed="true">5 m</button><button type="button" data-d="10" aria-pressed="true">10 m</button><button type="button" data-d="15" aria-pressed="true">15 m</button></div></div>
     <label class="field"><span class="lbl">Cadence de tournage</span><select id="spFps"><option value="auto" id="spFpsAuto">Auto</option><option value="30">30 images/s</option><option value="60">60 images/s</option><option value="120">Ralenti 120 images/s</option><option value="240">Ralenti 240 images/s</option></select></label>
     <div class="actions" style="margin:0">
@@ -384,8 +384,9 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
     <details>
       <summary>Comment installer et filmer</summary>
       <ol>
-        <li>À chaque ligne (0 m, 5 m, 10 m, 15 m), <b>une coupelle de chaque côté du couloir</b> (environ 1,5 m d'écart), comme les poteaux de cellules.</li>
-        <li>Téléphone <b>à l'horizontale</b>, sur trépied à environ 1 m de haut, <b>face au milieu du parcours</b>, à 10–13 m du couloir (15 m) ou 8–10 m (10 m). Toutes les coupelles doivent être visibles, avec de la marge.</li>
+        <li>À chaque ligne (0 m, 5 m, 10 m, 15 m), <b>deux jalons de couleur vive</b> (jaune fluo idéalement), un de chaque côté du couloir, comme les poteaux de cellules. L'app les repère toute seule.</li>
+        <li>Téléphone <b>à l'horizontale</b>, sur trépied à environ 1 m de haut, <b>face au milieu du parcours</b>. Plus il est loin, plus la mesure est juste (20–30 m pour 15 m) : tous les jalons visibles, avec de la marge de chaque côté.</li>
+        <li>Le joueur court <b>au milieu du couloir</b>, entre les jalons.</li>
         <li>Filmez en mode <b>Ralenti</b> (240 i/s si possible), puis importez la vidéo. Le joueur part 50 cm derrière la ligne 0 : le chrono démarre quand il la franchit, comme avec des cellules.</li>
         <li>Évitez que d'autres personnes passent derrière le couloir pendant le sprint.</li>
       </ol>
@@ -394,7 +395,7 @@ button,.btn{border-radius:12px;background:var(--sunk);border-color:var(--line)}
     <progress id="spProg" max="1" value="0" hidden></progress>
     <div id="spWork" class="col" hidden>
       <div class="stage"><canvas id="spcv" width="480" height="270"></canvas></div>
-      <div class="row" id="spTapRow" hidden><button type="button" class="small" id="spUndo">↶ Annuler la dernière coupelle</button><button type="button" class="small primary" id="spGo" hidden>Mesurer le sprint</button></div>
+      <div class="row" id="spTapRow" hidden><button type="button" class="small" id="spUndo">Placer les portes à la main</button><button type="button" class="small primary" id="spGo" hidden>Mesurer le sprint</button></div>
       <div id="spRes"></div>
       <button type="button" class="primary big" id="spSave" hidden>Enregistrer le sprint</button>
     </div>
@@ -2611,7 +2612,7 @@ const mq=matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener?.("chan
 </script>
 
 <script src="jump.js?v=8"></script>
-<script src="sprint.js?v=1"></script>
+<script src="sprint.js?v=2"></script>
 <script src="broad.js?v=1"></script>
 <script src="cloud.js?v=9"></script>
 </body>
