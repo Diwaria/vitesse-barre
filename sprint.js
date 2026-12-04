@@ -93,6 +93,16 @@
   }
   const pxPerM=()=>{ const g=P.gates, d=dists(); return g.length>1? Math.abs(g[g.length-1].x-g[0].x)/(d[d.length-1]-d[0]) : P.w/20; };
 
+  // porte dessinée comme une vraie porte : les deux repères reliés au sol (le calcul, lui, garde la ligne au milieu des repères)
+  function drawGate(c, g, col, lw, X=v=>v, Y=v=>v){
+    const ps=(g.poles&&g.poles.length? g.poles : [{x:g.x, top:g.top, base:g.base}]).slice().sort((a,b)=>a.x-b.x);
+    const a=ps[0], b=ps[ps.length-1], half=ps.length>1? 0 : 0.25*(P.sc||pxPerM());
+    c.save(); c.lineCap="round"; c.strokeStyle=col;
+    c.lineWidth=lw*1.6; c.beginPath(); c.moveTo(X(a.x-half), Y(a.base)); c.lineTo(X(b.x+half), Y(b.base)); c.stroke();
+    c.lineWidth=lw; c.globalAlpha=0.9; for(const q of ps){ c.beginPath(); c.moveTo(X(q.x), Y(q.top)); c.lineTo(X(q.x), Y(q.base)); c.stroke(); }
+    c.globalAlpha=1; c.fillStyle=col; for(const q of [a,b]){ c.beginPath(); c.arc(X(q.x), Y(q.base), lw*1.8, 0, 7); c.fill(); }
+    c.restore();
+  }
   function draw(img, opt={}){
     if(img instanceof ImageData) cx.putImageData(img,0,0); else if(img) cx.drawImage(img,0,0,cv.width,cv.height);
     const lw=Math.max(1.5, cv.width/400), lab=P.gateLab;
@@ -100,7 +110,7 @@
     P.gates.forEach((g,i)=>{
       const hot=opt.hot===i;
       cx.strokeStyle= hot? "#FF6B35" : "rgba(46,124,246,.95)"; cx.lineWidth= hot? lw*2 : lw;
-      cx.setLineDash(hot? [] : [lw*4,lw*3]); cx.beginPath(); cx.moveTo(g.x, g.top-0.15*(g.base-g.top)); cx.lineTo(g.x, g.base+8); cx.stroke(); cx.setLineDash([]);
+      drawGate(cx, g, cx.strokeStyle, cx.lineWidth);
       const txt= lab? `${lab[i]} m` : `porte ${i+1}`;
       cx.fillStyle="rgba(11,18,32,.75)"; const tw=cx.measureText(txt).width+10; cx.fillRect(g.x-tw/2, g.base+10, tw, cv.width/32);
       cx.fillStyle="#fff"; cx.fillText(txt, g.x, g.base+10+cv.width/44);
@@ -244,7 +254,8 @@
         const tmp=document.createElement("canvas"); tmp.width=P.w; tmp.height=P.h; tmp.getContext("2d").putImageData(img,0,0);
         p.drawImage(tmp, sx, sy, Wc, Hc, 0, 0, Wc*2, Hc*2);
         const X=x=>(x-sx)*2, Y=y=>(y-sy)*2;
-        p.strokeStyle="#2E7CF6"; p.lineWidth=3; p.setLineDash([10,7]); p.beginPath(); p.moveTo(X(gt.x),0); p.lineTo(X(gt.x),Hc*2); p.stroke(); p.setLineDash([]);
+        drawGate(p, gt, "#2E7CF6", 4, X, Y);
+        p.strokeStyle="rgba(46,124,246,.7)"; p.lineWidth=2; p.setLineDash([8,8]); p.beginPath(); p.moveTo(X(gt.x),0); p.lineTo(X(gt.x),Hc*2); p.stroke(); p.setLineDash([]);
         if(f){ const fr=f.front[run.dir>0?1:0]; p.strokeStyle="#FF6B35"; p.lineWidth=4; p.beginPath(); p.moveTo(X(fr),Y(f.ya)); p.lineTo(X(fr),Y(f.yb)); p.stroke(); }
         P.photos[k]=ph;
       }
@@ -280,7 +291,7 @@
       // portes
       run.order.forEach((gi,j)=>{ const g=P.gates[gi], passed=i>=run.ev[j].f, flash=passed && i-run.ev[j].f<(slow?12:4);
         o.strokeStyle= flash? "#FF6B35" : passed? "rgba(255,107,53,.75)" : "rgba(46,124,246,.9)"; o.lineWidth= flash? 5 : 3;
-        o.beginPath(); o.moveTo(g.x, g.top-0.15*(g.base-g.top)); o.lineTo(g.x, g.base+6); o.stroke();
+        drawGate(o, g, o.strokeStyle, o.lineWidth);
         o.font=`700 ${Math.round(fsz*0.7)}px Montserrat, system-ui, sans-serif`; o.textAlign="center"; o.fillStyle="#fff"; o.fillText(`${d[j]} m`, g.x, g.base+fsz); o.textAlign="left"; });
       // chrono et temps de passage
       const lines=[`${fx(Math.max(0, Math.min(now, T[T.length-1])))} s`];
@@ -319,7 +330,7 @@
       ${fps<100? `<p class="warnbox">Vidéo à ${Math.round(fps)} images/s : filmez en ralenti (240 i/s) pour une précision proche des cellules.</p>`:""}
       ${run.onset? `<p class="warnbox">Le joueur était déjà sur la première porte au départ : le chrono part à son premier mouvement, pas au passage de la porte. Les temps sont donc un peu plus longs qu'avec des cellules. La prochaine fois, placez-le 30 à 50 cm derrière la première porte.</p>`:""}
       <div class="lbl" style="margin-top:10px">Passage à chaque porte</div>
-      <p class="note" style="margin:0 0 6px">Trait bleu : la porte. Trait orange : l'avant du buste à hauteur de hanche.</p>
+      <p class="note" style="margin:0 0 6px">En bleu : les deux repères reliés au sol. Pointillés : la ligne de mesure, au milieu des deux repères, comme le faisceau d'une cellule. Trait orange : l'avant du buste à hauteur de hanche.</p>
       <div id="spPhotos" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"></div>
       <button type="button" class="primary" id="spVid" style="margin-top:10px;width:100%">Enregistrer la vidéo avec les temps</button>`;
     const ph=$("spPhotos");
